@@ -1,0 +1,16 @@
+@use '../../styles/variables' as *;
+
+header {
+  background-color: $color-primary;
+  color: white;
+  padding: 1.5rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  .app-title {
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: inherit;
+  }
+}
