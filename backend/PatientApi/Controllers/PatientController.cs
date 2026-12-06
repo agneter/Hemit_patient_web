@@ -82,6 +82,7 @@ public class PatientController : ControllerBase
             patient.Id,
             patient.Name,
             patient.DateOfBirth,
+            patient.CalculateAge(),
             patient.Conditions
                 .Select(condition => new ConditionResponse(condition.Id, condition.Name))
                 .ToList());

@@ -156,16 +156,9 @@ function PatientListPage() {
                         <span className="patient-card-id">ID: {patient.id}</span>
                       </div>
                       <div className="patient-card-meta">
-                        {patient.dateOfBirth ? (
-                          <time
-                            className="patient-card-date"
-                            dateTime={patient.dateOfBirth}
-                          >
-                            {patient.dateOfBirth}
-                          </time>
-                        ) : (
+                        {patient.age !== null && (
                           <span className="patient-card-date">
-                            Fødselsdato ikke oppgitt
+                            {patient.age} år
                           </span>
                         )}
                       </div>

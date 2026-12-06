@@ -20,6 +20,7 @@ const patient: PatientResponse = {
   id: 'patient-1',
   name: 'Ola Nordmann',
   dateOfBirth: '1980-04-03',
+  age: 46,
   conditions: [condition],
 }
 

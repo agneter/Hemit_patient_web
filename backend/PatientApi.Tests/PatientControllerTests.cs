@@ -35,6 +35,7 @@ public sealed class PatientControllerTests : IDisposable
         await _dbContext.SaveChangesAsync();
 
         var dateOfBirth = new DateOnly(1990, 4, 3);
+        var expectedAge = new Patient { DateOfBirth = dateOfBirth }.CalculateAge();
         var result = await _controller.CreatePatient(
             new CreatePatientRequest("Test Patient", dateOfBirth, [condition.Id]));
 
@@ -44,6 +45,7 @@ public sealed class PatientControllerTests : IDisposable
         var response = Assert.IsType<PatientResponse>(createdResult.Value);
         Assert.Equal("Test Patient", response.Name);
         Assert.Equal(dateOfBirth, response.DateOfBirth);
+        Assert.Equal(expectedAge, response.Age);
         Assert.Equal([condition.Id], response.Conditions.Select(item => item.Id));
         Assert.Single(await _dbContext.Patients.ToListAsync());
     }

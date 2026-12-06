@@ -8,6 +8,7 @@ export interface PatientResponse {
   id: string;
   name: string | null;
   dateOfBirth: string | null;
+  age: number | null;
   conditions: ConditionResponse[];
 }
 
