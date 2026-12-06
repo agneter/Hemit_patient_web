@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getConditions } from '../api/condition'
 import { getPatients } from '../api/patient'
+import { SearchIcon, TrashIcon } from '../components/icons/PatientIcons'
 import PatientDialog from '../components/patientDialog/PatientDialog'
 import type { ConditionResponse, PatientResponse } from '../types/patient'
 import './PatientListPage.scss'
@@ -108,15 +109,7 @@ function PatientListPage() {
       {patients.length > 0 && (
         <>
           <div className="patient-search">
-            <svg
-              className="patient-search-icon"
-              aria-hidden="true"
-              focusable="false"
-              viewBox="0 0 24 24"
-            >
-              <circle cx="10.8" cy="10.8" r="6.8" />
-              <path d="m16 16 4.5 4.5" />
-            </svg>
+            <SearchIcon className="patient-search-icon" />
             <input
               type="search"
               aria-label="Søk etter pasient på navn eller ID"
@@ -131,20 +124,63 @@ function PatientListPage() {
             <ul className="patient-list">
               {filteredPatients.map((patient) => (
                 <li key={patient.id}>
-                  <button
-                    type="button"
-                    className="patient-card"
-                    onClick={() => setEditingPatient(patient)}
-                  >
-                    <span className="patient-list-details">
-                      <strong>{patient.name || 'Navn ikke oppgitt'}</strong>
-                      {patient.dateOfBirth && (
-                        <time dateTime={patient.dateOfBirth}>
-                          {patient.dateOfBirth}
-                        </time>
+                  <div className="patient-card">
+                    <div className="patient-card-header">
+                      <div className="patient-card-identity">
+                        <strong>{patient.name || 'Navn ikke oppgitt'}</strong>
+                        <span className="patient-card-id">ID: {patient.id}</span>
+                      </div>
+                      <div className="patient-card-meta">
+                        {patient.dateOfBirth ? (
+                          <time
+                            className="patient-card-date"
+                            dateTime={patient.dateOfBirth}
+                          >
+                            {patient.dateOfBirth}
+                          </time>
+                        ) : (
+                          <span className="patient-card-date">
+                            Fødselsdato ikke oppgitt
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="patient-card-conditions">
+                      <span className="patient-card-section-label">Tilstander</span>
+                      {patient.conditions.length > 0 ? (
+                        <ul className="patient-condition-list">
+                          {patient.conditions.map((condition) => (
+                            <li key={condition.id}>
+                              {condition.name || 'Ukjent tilstand'}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="patient-card-no-conditions">
+                          Ingen tilstander registrert
+                        </p>
                       )}
-                    </span>
-                  </button>
+                    </div>
+                    <div className="patient-card-actions">
+                      <button
+                        type="button"
+                        className="patient-card-edit"
+                        aria-label={`Rediger tilstander for ${patient.name || 'pasienten'}`}
+                        onClick={() => setEditingPatient(patient)}
+                      >
+                        Rediger
+                      </button>
+                      <button
+                        type="button"
+                        className="patient-card-delete"
+                        aria-label={`Slett ${patient.name || 'pasienten'} (ikke tilgjengelig ennå)`}
+                        title="Sletting er ikke tilgjengelig ennå"
+                        disabled
+                      >
+                        <TrashIcon />
+                      </button>
+                    </div>
+                  </div>
                 </li>
               ))}
             </ul>
