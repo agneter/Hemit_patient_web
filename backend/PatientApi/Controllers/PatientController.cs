@@ -20,6 +20,16 @@ public class PatientController : ControllerBase
     public async Task<ActionResult<PatientResponse>> CreatePatient(
         [FromBody] CreatePatientRequest request)
     {
+        if (request.DateOfBirth is DateOnly dateOfBirth)
+        {
+            var age = new Patient { DateOfBirth = dateOfBirth }.CalculateAge();
+            if (age is null || age > Patient.MaximumAge)
+            {
+                return BadRequest(
+                    $"Date of birth must be valid and no more than {Patient.MaximumAge} years ago.");
+            }
+        }
+
         var createdPatient = await _patientService.CreatePatient(request);
         if (createdPatient is null)
         {

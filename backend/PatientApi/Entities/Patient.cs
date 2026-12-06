@@ -2,6 +2,8 @@ namespace PatientApi.Entities;
 
 public class Patient
 {
+    public const int MaximumAge = 130;
+
     public Guid Id { get; set; } = Guid.NewGuid();
 
     public string? Name { get; set; }

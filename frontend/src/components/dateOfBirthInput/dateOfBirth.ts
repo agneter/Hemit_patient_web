@@ -4,6 +4,8 @@ export interface DateOfBirthValue {
   year: string
 }
 
+export const MAXIMUM_PATIENT_AGE = 130
+
 export function parseDateOfBirth(
   value: DateOfBirthValue,
 ): string | null | undefined {
@@ -30,4 +32,28 @@ export function parseDateOfBirth(
   }
 
   return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+}
+
+export function isDateInFuture(value: string, today = new Date()): boolean {
+  const todayValue = [
+    today.getFullYear().toString().padStart(4, '0'),
+    (today.getMonth() + 1).toString().padStart(2, '0'),
+    today.getDate().toString().padStart(2, '0'),
+  ].join('-')
+
+  return value > todayValue
+}
+
+export function isDateOfBirthTooOld(
+  value: string,
+  today = new Date(),
+): boolean {
+  const [year, month, day] = value.split('-').map(Number)
+  const currentMonth = today.getMonth() + 1
+  const hasHadBirthday =
+    currentMonth > month ||
+    (currentMonth === month && today.getDate() >= day)
+  const age = today.getFullYear() - year - (hasHadBirthday ? 0 : 1)
+
+  return age > MAXIMUM_PATIENT_AGE
 }

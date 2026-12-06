@@ -60,8 +60,11 @@ describe('PatientDialog', () => {
     )
 
     fireEvent.change(screen.getByLabelText('Navn'), {
-      target: { value: 'Ola Nordmann' },
+      target: { value: 'Ola Nordmann123' },
     })
+    expect((screen.getByLabelText('Navn') as HTMLInputElement).value).toBe(
+      'Ola Nordmann',
+    )
     fireEvent.change(screen.getByLabelText('Dag'), {
       target: { value: '03' },
     })
@@ -84,6 +87,118 @@ describe('PatientDialog', () => {
       })
     })
     expect(onPatientSaved).toHaveBeenCalledWith(patient, true)
+  })
+
+  it('rejects an impossible date of birth', () => {
+    render(
+      <PatientDialog
+        isOpen
+        patient={null}
+        conditions={[]}
+        isLoadingConditions={false}
+        conditionsLoadError={null}
+        onClose={vi.fn()}
+        onPatientSaved={vi.fn()}
+      />,
+    )
+
+    fireEvent.change(screen.getByLabelText('Navn'), {
+      target: { value: 'Ola Nordmann' },
+    })
+    fireEvent.change(screen.getByLabelText('Dag'), {
+      target: { value: '31' },
+    })
+    fireEvent.change(screen.getByLabelText('Måned'), {
+      target: { value: '02' },
+    })
+    fireEvent.change(screen.getByLabelText('År'), {
+      target: { value: '2020' },
+    })
+
+    const form = screen.getByRole('button', { name: 'Lagre pasient' }).closest('form')
+    if (!form) throw new Error('Patient dialog form was not rendered.')
+    fireEvent.submit(form)
+
+    expect(
+      screen.getByText('Skriv inn en gyldig dag, måned og et firesifret år.'),
+    ).toBeTruthy()
+    expect(createPatient).not.toHaveBeenCalled()
+  })
+
+  it('rejects a future date of birth', () => {
+    render(
+      <PatientDialog
+        isOpen
+        patient={null}
+        conditions={[]}
+        isLoadingConditions={false}
+        conditionsLoadError={null}
+        onClose={vi.fn()}
+        onPatientSaved={vi.fn()}
+      />,
+    )
+
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    fireEvent.change(screen.getByLabelText('Navn'), {
+      target: { value: 'Ola Nordmann' },
+    })
+    fireEvent.change(screen.getByLabelText('Dag'), {
+      target: { value: String(tomorrow.getDate()) },
+    })
+    fireEvent.change(screen.getByLabelText('Måned'), {
+      target: { value: String(tomorrow.getMonth() + 1) },
+    })
+    fireEvent.change(screen.getByLabelText('År'), {
+      target: { value: String(tomorrow.getFullYear()) },
+    })
+
+    const form = screen.getByRole('button', { name: 'Lagre pasient' }).closest('form')
+    if (!form) throw new Error('Patient dialog form was not rendered.')
+    fireEvent.submit(form)
+
+    expect(
+      screen.getByText('Fødselsdato kan ikke være i fremtiden.'),
+    ).toBeTruthy()
+    expect(createPatient).not.toHaveBeenCalled()
+  })
+
+  it('rejects a date of birth that makes the patient over 130 years old', () => {
+    render(
+      <PatientDialog
+        isOpen
+        patient={null}
+        conditions={[]}
+        isLoadingConditions={false}
+        conditionsLoadError={null}
+        onClose={vi.fn()}
+        onPatientSaved={vi.fn()}
+      />,
+    )
+
+    const dateOfBirth = new Date()
+    dateOfBirth.setFullYear(dateOfBirth.getFullYear() - 131)
+    fireEvent.change(screen.getByLabelText('Navn'), {
+      target: { value: 'Ola Nordmann' },
+    })
+    fireEvent.change(screen.getByLabelText('Dag'), {
+      target: { value: String(dateOfBirth.getDate()) },
+    })
+    fireEvent.change(screen.getByLabelText('Måned'), {
+      target: { value: String(dateOfBirth.getMonth() + 1) },
+    })
+    fireEvent.change(screen.getByLabelText('År'), {
+      target: { value: String(dateOfBirth.getFullYear()) },
+    })
+
+    const form = screen.getByRole('button', { name: 'Lagre pasient' }).closest('form')
+    if (!form) throw new Error('Patient dialog form was not rendered.')
+    fireEvent.submit(form)
+
+    expect(
+      screen.getByText('Alderen kan ikke være over 130 år.'),
+    ).toBeTruthy()
+    expect(createPatient).not.toHaveBeenCalled()
   })
 
   it('shows patient details as read-only and updates the conditions', async () => {

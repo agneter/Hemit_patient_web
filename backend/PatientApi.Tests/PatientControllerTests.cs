@@ -64,6 +64,31 @@ public sealed class PatientControllerTests : IDisposable
     }
 
     [Fact]
+    public async Task CreatePatient_WithFutureDateOfBirthReturnsBadRequest()
+    {
+        var tomorrow = DateOnly.FromDateTime(DateTime.Today).AddDays(1);
+
+        var result = await _controller.CreatePatient(
+            new CreatePatientRequest("Test Patient", tomorrow, []));
+
+        Assert.IsType<BadRequestObjectResult>(result.Result);
+        Assert.Empty(await _dbContext.Patients.ToListAsync());
+    }
+
+    [Fact]
+    public async Task CreatePatient_WithDateOfBirthOverMaximumAgeReturnsBadRequest()
+    {
+        var dateOfBirth = DateOnly.FromDateTime(DateTime.Today)
+            .AddYears(-(Patient.MaximumAge + 1));
+
+        var result = await _controller.CreatePatient(
+            new CreatePatientRequest("Test Patient", dateOfBirth, []));
+
+        Assert.IsType<BadRequestObjectResult>(result.Result);
+        Assert.Empty(await _dbContext.Patients.ToListAsync());
+    }
+
+    [Fact]
     public async Task UpdatePatientConditions_ReplacesExistingConditions()
     {
         var existingCondition = new Condition { Name = "Existing" };

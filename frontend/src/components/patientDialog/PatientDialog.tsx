@@ -3,6 +3,9 @@ import { createPatient, updatePatientConditions } from '../../api/patient'
 import ConditionPicker from '../conditionPicker/ConditionPicker'
 import DateOfBirthInput from '../dateOfBirthInput/DateOfBirthInput'
 import {
+  isDateInFuture,
+  isDateOfBirthTooOld,
+  MAXIMUM_PATIENT_AGE,
   parseDateOfBirth,
   type DateOfBirthValue,
 } from '../dateOfBirthInput/dateOfBirth'
@@ -56,11 +59,25 @@ function PatientDialog({
   const hasCompleteDateOfBirth = Boolean(
     dateOfBirth.day && dateOfBirth.month && dateOfBirth.year,
   )
+  const isFutureDateOfBirth =
+    typeof parsedDateOfBirth === 'string' &&
+    isDateInFuture(parsedDateOfBirth)
+  const isDateOfBirthTooOldValue =
+    typeof parsedDateOfBirth === 'string' &&
+    isDateOfBirthTooOld(parsedDateOfBirth)
+  const nameError =
+    hasAttemptedSubmit && !name.trim()
+      ? 'Navn må fylles ut.'
+      : null
   const dateOfBirthError =
-    hasAttemptedSubmit &&
-    hasCompleteDateOfBirth &&
-    typeof parsedDateOfBirth !== 'string'
-      ? 'Skriv inn en gyldig dag, måned og et firesifret år.'
+    hasAttemptedSubmit && hasCompleteDateOfBirth
+      ? typeof parsedDateOfBirth !== 'string'
+        ? 'Skriv inn en gyldig dag, måned og et firesifret år.'
+        : isFutureDateOfBirth
+          ? 'Fødselsdato kan ikke være i fremtiden.'
+          : isDateOfBirthTooOldValue
+            ? `Alderen kan ikke være over ${MAXIMUM_PATIENT_AGE} år.`
+          : null
       : null
 
   useEffect(() => {
@@ -97,8 +114,13 @@ function PatientDialog({
     const trimmedName = name.trim()
     if (
       !patient &&
-      (!trimmedName || typeof parsedDateOfBirth !== 'string')
-    ) return
+      (!trimmedName ||
+        typeof parsedDateOfBirth !== 'string' ||
+        isFutureDateOfBirth ||
+        isDateOfBirthTooOldValue)
+    ) {
+      return
+    }
 
     setIsSubmitting(true)
 
@@ -110,7 +132,11 @@ function PatientDialog({
           selectedConditionIds,
         )
       } else {
-        if (typeof parsedDateOfBirth !== 'string') return
+        if (
+          typeof parsedDateOfBirth !== 'string' ||
+          isFutureDateOfBirth ||
+          isDateOfBirthTooOldValue
+        ) return
         const request: CreatePatientRequest = {
           name: trimmedName,
           dateOfBirth: parsedDateOfBirth,
@@ -163,9 +189,18 @@ function PatientDialog({
           autoComplete="off"
           required={!patient}
           readOnly={Boolean(patient)}
+          aria-invalid={Boolean(nameError)}
+          aria-describedby={nameError ? 'patient-name-error' : undefined}
           value={patient ? (patient.name ?? '') : name}
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) =>
+            setName(event.target.value.replace(/\p{N}/gu, ''))
+          }
         />
+        {nameError && (
+          <p id="patient-name-error" role="alert">
+            {nameError}
+          </p>
+        )}
 
         {patient ? (
           <>

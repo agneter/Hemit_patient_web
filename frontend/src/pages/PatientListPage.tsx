@@ -155,7 +155,7 @@ function PatientListPage() {
                         <strong>{patient.name || 'Navn ikke oppgitt'}</strong>
                         <span className="patient-card-id">ID: {patient.id}</span>
                       </div>
-                      <div className="patient-card-meta">
+                      <div className="patient-card-age">
                         {patient.age !== null && (
                           <span className="patient-card-date">
                             {patient.age} år
