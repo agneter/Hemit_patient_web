@@ -5,7 +5,6 @@ import DateOfBirthInput from '../dateOfBirthInput/DateOfBirthInput'
 import {
   isDateInFuture,
   isDateOfBirthTooOld,
-  MAXIMUM_PATIENT_AGE,
   parseDateOfBirth,
   type DateOfBirthValue,
 } from '../dateOfBirthInput/dateOfBirth'
@@ -58,14 +57,12 @@ function CreatePatientForm({
       ? 'Navn må fylles ut.'
       : null
   const dateOfBirthError =
-    hasAttemptedSubmit && hasCompleteDateOfBirth
-      ? typeof parsedDateOfBirth !== 'string'
-        ? 'Skriv inn en gyldig dag, måned og et firesifret år.'
-        : isFutureDateOfBirth
-          ? 'Fødselsdato kan ikke være i fremtiden.'
-          : isBirthDateTooOld
-            ? `Alderen kan ikke være over ${MAXIMUM_PATIENT_AGE} år.`
-            : null
+    hasAttemptedSubmit &&
+    hasCompleteDateOfBirth &&
+    (typeof parsedDateOfBirth !== 'string' ||
+      isFutureDateOfBirth ||
+      isBirthDateTooOld)
+      ? 'Skriv inn en gyldig fødselsdato.'
       : null
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {

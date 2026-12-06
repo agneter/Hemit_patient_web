@@ -11,14 +11,18 @@ export function parseDateOfBirth(
 ): string | null | undefined {
   const { day, month, year } = value
   if (!day && !month && !year) return null
-  if (!/^\d{1,2}$/.test(day) || !/^\d{1,2}$/.test(month) || !/^\d{4}$/.test(year)) {
+  if (
+    !/^\d{1,2}$/.test(day) ||
+    !/^\d{1,2}$/.test(month) ||
+    !/^\d{1,4}$/.test(year)
+  ) {
     return undefined
   }
 
   const dayNumber = Number(day)
   const monthNumber = Number(month)
   const yearNumber = Number(year)
-  if (yearNumber < 1 || yearNumber > 9999) return undefined
+  if (yearNumber < 1) return undefined
 
   const date = new Date(0)
   date.setUTCHours(0, 0, 0, 0)
@@ -31,7 +35,7 @@ export function parseDateOfBirth(
     return undefined
   }
 
-  return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+  return `${year.padStart(4, '0')}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
 }
 
 export function isDateInFuture(value: string, today = new Date()): boolean {
