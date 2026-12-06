@@ -1,0 +1,59 @@
+using Microsoft.AspNetCore.Mvc;
+using PatientApi.DTOs;
+using PatientApi.Entities;
+using PatientApi.Services;
+
+namespace PatientApi.Controllers;
+
+[ApiController]
+[Route("api/patients")]
+public class PatientController : ControllerBase
+{
+    private readonly PatientService _patientService;
+
+    public PatientController(PatientService patientService)
+    {
+        _patientService = patientService;
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<PatientResponse>> CreatePatient(
+        [FromBody] CreatePatientRequest request)
+    {
+        var createdPatient = await _patientService.CreatePatient(request);
+        if (createdPatient is null)
+        {
+            return BadRequest("One or more condition IDs do not exist.");
+        }
+
+        var response = MapToResponse(createdPatient);
+        return CreatedAtAction(nameof(GetPatientById), new { id = response.Id }, response);
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<List<PatientResponse>>> GetAllPatients()
+    {
+        var patients = await _patientService.GetAllPatients();
+        return Ok(patients.Select(MapToResponse).ToList());
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<PatientResponse>> GetPatientById(Guid id)
+    {
+        var patient = await _patientService.GetPatientById(id);
+        if (patient == null)
+        {
+            return NotFound();
+        }
+        return Ok(MapToResponse(patient));
+    }
+
+    private static PatientResponse MapToResponse(Patient patient) =>
+        new(
+            patient.Id,
+            patient.Name,
+            patient.DateOfBirth,
+            patient.Conditions
+                .Select(condition => new ConditionResponse(condition.Id, condition.Name))
+                .ToList());
+}

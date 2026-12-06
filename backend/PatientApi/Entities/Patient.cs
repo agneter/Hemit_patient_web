@@ -8,5 +8,5 @@ public class Patient
 
     public DateOnly? DateOfBirth { get; set; }
 
-    public readonly List<Condition> Conditions = [];
+    public List<Condition> Conditions { get; set; } = [];
 }

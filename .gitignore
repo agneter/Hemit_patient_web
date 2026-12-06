@@ -57,3 +57,8 @@ TestResult.xml
 nunit-*.xml
 
 node_modules/
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal

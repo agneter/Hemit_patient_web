@@ -1,3 +1,110 @@
-h1 {
+.patient-list-page {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.patient-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  h1 {
+    margin: 0;
     text-align: left;
+  }
+}
+
+.patient-list-page button {
+  border: 0;
+  border-radius: 0.375rem;
+  padding: 0.7rem 1rem;
+  background: #176b87;
+  color: white;
+  cursor: pointer;
+  font: inherit;
+}
+
+.patient-list-page button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.patient-list {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid #d5dce0;
+    border-radius: 0.375rem;
+    background: white;
+  }
+}
+
+.patient-dialog {
+  width: min(32rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 20%);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+
+  form {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  h2 {
+    margin: 0 0 0.5rem;
+  }
+
+  label {
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.65rem;
+    border: 1px solid #9caab1;
+    border-radius: 0.25rem;
+    font: inherit;
+  }
+}
+
+.patient-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+
+  .secondary-button {
+    background: #52616a;
+  }
+}
+
+@media (max-width: 600px) {
+  .patient-list-page {
+    padding: 1rem;
+  }
+
+  .patient-list-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .patient-list li {
+    flex-direction: column;
+  }
 }
