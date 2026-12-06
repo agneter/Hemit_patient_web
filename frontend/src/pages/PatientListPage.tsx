@@ -1,17 +1,8 @@
-import { useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { getConditions } from '../api/condition'
-import { createPatient, getPatients } from '../api/patient'
-import ConditionPicker from '../components/conditionPicker/ConditionPicker'
-import DateOfBirthInput from '../components/dateOfBirthInput/DateOfBirthInput'
-import {
-  parseDateOfBirth,
-  type DateOfBirthValue,
-} from '../components/dateOfBirthInput/dateOfBirth'
-import type {
-  ConditionResponse,
-  CreatePatientRequest,
-  PatientResponse,
-} from '../types/patient'
+import { getPatients } from '../api/patient'
+import CreatePatientDialog from '../components/createPatientDialog/CreatePatientDialog'
+import type { ConditionResponse, PatientResponse } from '../types/patient'
 import './PatientListPage.scss'
 
 function PatientListPage() {
@@ -22,28 +13,6 @@ function PatientListPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [conditionsLoadError, setConditionsLoadError] = useState<string | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [name, setName] = useState('')
-  const [selectedConditionIds, setSelectedConditionIds] = useState<string[]>([])
-  const [dateOfBirth, setDateOfBirth] = useState<DateOfBirthValue>({
-    day: '',
-    month: '',
-    year: '',
-  })
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitError, setSubmitError] = useState<string | null>(null)
-  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false)
-  const dialogRef = useRef<HTMLDialogElement>(null)
-
-  const parsedDateOfBirth = parseDateOfBirth(dateOfBirth)
-  const hasCompleteDateOfBirth = Boolean(
-    dateOfBirth.day && dateOfBirth.month && dateOfBirth.year,
-  )
-  const dateOfBirthError =
-    hasAttemptedSubmit &&
-    hasCompleteDateOfBirth &&
-    typeof parsedDateOfBirth !== 'string'
-      ? 'Skriv inn en gyldig dag, måned og et firesifret år.'
-      : null
 
   useEffect(() => {
     let isMounted = true
@@ -91,57 +60,13 @@ function PatientListPage() {
     }
   }, [])
 
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-
-    if (isModalOpen && !dialog.open) {
-      dialog.showModal()
-    } else if (!isModalOpen && dialog.open) {
-      dialog.close()
-    }
-  }, [isModalOpen])
-
   function openPatientDialog() {
-    setHasAttemptedSubmit(false)
-    setSubmitError(null)
     setIsModalOpen(true)
   }
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setHasAttemptedSubmit(true)
-    setSubmitError(null)
-
-    const trimmedName = name.trim()
-    if (!trimmedName || typeof parsedDateOfBirth !== 'string') {
-      return
-    }
-
-    setIsSubmitting(true)
-
-    const request: CreatePatientRequest = {
-      name: trimmedName,
-      dateOfBirth: parsedDateOfBirth,
-      conditionIds: selectedConditionIds,
-    }
-
-    try {
-      const createdPatient = await createPatient(request)
-      setPatients((currentPatients) => [...currentPatients, createdPatient])
-      setLoadError(null)
-      setName('')
-      setSelectedConditionIds([])
-      setDateOfBirth({ day: '', month: '', year: '' })
-      setHasAttemptedSubmit(false)
-      setIsModalOpen(false)
-    } catch (error: unknown) {
-      setSubmitError(
-        error instanceof Error ? error.message : 'Kunne ikke opprette pasienten.',
-      )
-    } finally {
-      setIsSubmitting(false)
-    }
+  function handlePatientCreated(patient: PatientResponse) {
+    setPatients((currentPatients) => [...currentPatients, patient])
+    setLoadError(null)
   }
 
   return (
@@ -171,54 +96,14 @@ function PatientListPage() {
         </ul>
       )}
 
-      <dialog
-        ref={dialogRef}
-        className="patient-dialog"
+      <CreatePatientDialog
+        isOpen={isModalOpen}
+        conditions={conditions}
+        isLoadingConditions={isLoadingConditions}
+        conditionsLoadError={conditionsLoadError}
         onClose={() => setIsModalOpen(false)}
-      >
-        <form onSubmit={handleSubmit}>
-          <h2 id="create-patient-title">Legg til pasient</h2>
-
-          <label htmlFor="patient-name">Navn</label>
-          <input
-            id="patient-name"
-            autoComplete="off"
-            required
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-
-          <DateOfBirthInput
-            value={dateOfBirth}
-            onChange={setDateOfBirth}
-            error={dateOfBirthError}
-          />
-
-          <ConditionPicker
-            conditions={conditions}
-            isLoading={isLoadingConditions}
-            error={conditionsLoadError}
-            selectedIds={selectedConditionIds}
-            onSelectionChange={setSelectedConditionIds}
-          />
-
-          {submitError && <p role="alert">{submitError}</p>}
-
-          <div className="patient-dialog-actions">
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={() => setIsModalOpen(false)}
-              disabled={isSubmitting}
-            >
-              Avbryt
-            </button>
-            <button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Lagrer…' : 'Lagre pasient'}
-            </button>
-          </div>
-        </form>
-      </dialog>
+        onPatientCreated={handlePatientCreated}
+      />
     </div>
   )
 }

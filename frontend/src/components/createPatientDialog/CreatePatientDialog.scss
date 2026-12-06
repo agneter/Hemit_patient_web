@@ -1,0 +1,50 @@
+@use '../../styles/variables' as *;
+
+.patient-dialog {
+  width: min(32rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 20%);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+
+  form {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  h2 {
+    margin: 0 0 0.5rem;
+  }
+
+  label {
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.65rem;
+    border: 1px solid $color-border;
+    border-radius: 0.25rem;
+    font: inherit;
+  }
+
+  input[aria-invalid='true'] {
+    border-color: $color-error;
+  }
+}
+
+.patient-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+
+  .secondary-button {
+    background: #52616a;
+  }
+}
