@@ -48,6 +48,28 @@ public class PatientController : ControllerBase
         return Ok(MapToResponse(patient));
     }
 
+    [HttpPut("{id:guid}/conditions")]
+    public async Task<ActionResult<PatientResponse>> UpdatePatientConditions(
+        Guid id,
+        [FromBody] UpdatePatientConditionsRequest request)
+    {
+        var (patient, invalidConditionIds) = await _patientService.UpdatePatientConditions(
+            id,
+            request.ConditionIds);
+
+        if (invalidConditionIds)
+        {
+            return BadRequest("One or more condition IDs do not exist.");
+        }
+
+        if (patient is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(MapToResponse(patient));
+    }
+
     private static PatientResponse MapToResponse(Patient patient) =>
         new(
             patient.Id,

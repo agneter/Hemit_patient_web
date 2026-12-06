@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getConditions } from '../api/condition'
 import { getPatients } from '../api/patient'
-import CreatePatientDialog from '../components/createPatientDialog/CreatePatientDialog'
+import PatientDialog from '../components/patientDialog/PatientDialog'
 import type { ConditionResponse, PatientResponse } from '../types/patient'
 import './PatientListPage.scss'
 
@@ -14,6 +14,7 @@ function PatientListPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [conditionsLoadError, setConditionsLoadError] = useState<string | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [editingPatient, setEditingPatient] = useState<PatientResponse | null>(null)
   const normalizedPatientSearch = patientSearch.trim().toLocaleLowerCase()
   const filteredPatients = patients.filter(
     (patient) =>
@@ -71,10 +72,23 @@ function PatientListPage() {
     setIsModalOpen(true)
   }
 
-  function handlePatientCreated(patient: PatientResponse) {
-    setPatients((currentPatients) => [...currentPatients, patient])
-    setLoadError(null)
-    setPatientSearch('')
+  function handlePatientSaved(patient: PatientResponse, isNewPatient: boolean) {
+    setPatients((currentPatients) =>
+      isNewPatient
+        ? [...currentPatients, patient]
+        : currentPatients.map((currentPatient) =>
+            currentPatient.id === patient.id ? patient : currentPatient,
+          ),
+    )
+    if (isNewPatient) {
+      setLoadError(null)
+      setPatientSearch('')
+    }
+  }
+
+  function closePatientDialog() {
+    setIsModalOpen(false)
+    setEditingPatient(null)
   }
 
   return (
@@ -117,12 +131,20 @@ function PatientListPage() {
             <ul className="patient-list">
               {filteredPatients.map((patient) => (
                 <li key={patient.id}>
-                  <strong>{patient.name || 'Navn ikke oppgitt'}</strong>
-                  {patient.dateOfBirth && (
-                    <time dateTime={patient.dateOfBirth}>
-                      {patient.dateOfBirth}
-                    </time>
-                  )}
+                  <button
+                    type="button"
+                    className="patient-card"
+                    onClick={() => setEditingPatient(patient)}
+                  >
+                    <span className="patient-list-details">
+                      <strong>{patient.name || 'Navn ikke oppgitt'}</strong>
+                      {patient.dateOfBirth && (
+                        <time dateTime={patient.dateOfBirth}>
+                          {patient.dateOfBirth}
+                        </time>
+                      )}
+                    </span>
+                  </button>
                 </li>
               ))}
             </ul>
@@ -130,13 +152,14 @@ function PatientListPage() {
         </>
       )}
 
-      <CreatePatientDialog
-        isOpen={isModalOpen}
+      <PatientDialog
+        isOpen={isModalOpen || editingPatient !== null}
+        patient={editingPatient}
         conditions={conditions}
         isLoadingConditions={isLoadingConditions}
         conditionsLoadError={conditionsLoadError}
-        onClose={() => setIsModalOpen(false)}
-        onPatientCreated={handlePatientCreated}
+        onClose={closePatientDialog}
+        onPatientSaved={handlePatientSaved}
       />
     </div>
   )

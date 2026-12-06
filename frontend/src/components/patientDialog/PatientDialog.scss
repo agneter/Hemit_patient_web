@@ -20,8 +20,9 @@
     margin: 0 0 0.5rem;
   }
 
-  label {
+  label, legend {
     font-weight: 600;
+    text-align: left;
   }
 
   input {
@@ -31,6 +32,12 @@
     border: 1px solid $color-border;
     border-radius: 0.25rem;
     font: inherit;
+  }
+
+  input[readonly] {
+    background-color: $color-primary-light;
+    color: $color-text;
+    cursor: default;
   }
 
   input[aria-invalid='true'] {

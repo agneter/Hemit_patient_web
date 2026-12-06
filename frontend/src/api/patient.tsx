@@ -11,3 +11,10 @@ export function createPatient(request: CreatePatientRequest) {
     body: JSON.stringify(request),
   });
 }
+
+export function updatePatientConditions(patientId: string, conditionIds: string[]) {
+  return apiRequest<PatientResponse>(`/patients/${patientId}/conditions`, {
+    method: "PUT",
+    body: JSON.stringify({ conditionIds }),
+  });
+}

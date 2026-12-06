@@ -68,15 +68,34 @@
   padding: 0;
   list-style: none;
 
-  li {
+  .patient-card {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    width: 100%;
     padding: 1rem;
     border: 1px solid #d5dce0;
     border-radius: 0.375rem;
     background: white;
+    color: $color-text;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: $color-primary-light;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary-strong;
+      outline-offset: 2px;
+    }
   }
+}
+
+.patient-list-details {
+  display: grid;
+  gap: 0.25rem;
 }
 
 @media (max-width: 600px) {
@@ -89,7 +108,8 @@
     flex-direction: column;
   }
 
-  .patient-list li {
+  .patient-list .patient-card {
+    align-items: stretch;
     flex-direction: column;
   }
 }

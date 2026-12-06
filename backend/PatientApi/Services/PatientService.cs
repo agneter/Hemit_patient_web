@@ -31,6 +31,36 @@ public class PatientService(PatientDbContext dbContext)
         return patient;
     }
 
+    public async Task<(Patient? Patient, bool InvalidConditionIds)> UpdatePatientConditions(
+        Guid id,
+        List<Guid> requestedConditionIds)
+    {
+        var patient = await dbContext.Patients
+            .Include(patient => patient.Conditions)
+            .FirstOrDefaultAsync(patient => patient.Id == id);
+
+        if (patient is null)
+        {
+            return (null, false);
+        }
+
+        var conditionIds = requestedConditionIds.Distinct().ToArray();
+        var conditions = await dbContext.Conditions
+            .Where(condition => conditionIds.Contains(condition.Id))
+            .ToListAsync();
+
+        if (conditions.Count != conditionIds.Length)
+        {
+            return (null, true);
+        }
+
+        patient.Conditions.Clear();
+        patient.Conditions.AddRange(conditions);
+        await dbContext.SaveChangesAsync();
+
+        return (patient, false);
+    }
+
     public Task<List<Patient>> GetAllPatients() =>
         dbContext.Patients
             .AsNoTracking()
