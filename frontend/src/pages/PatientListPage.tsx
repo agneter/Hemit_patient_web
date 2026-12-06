@@ -7,12 +7,19 @@ import './PatientListPage.scss'
 
 function PatientListPage() {
   const [patients, setPatients] = useState<PatientResponse[]>([])
+  const [patientSearch, setPatientSearch] = useState('')
   const [conditions, setConditions] = useState<ConditionResponse[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isLoadingConditions, setIsLoadingConditions] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [conditionsLoadError, setConditionsLoadError] = useState<string | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const normalizedPatientSearch = patientSearch.trim().toLocaleLowerCase()
+  const filteredPatients = patients.filter(
+    (patient) =>
+      (patient.name ?? '').toLocaleLowerCase().includes(normalizedPatientSearch) ||
+      patient.id.toLocaleLowerCase().includes(normalizedPatientSearch),
+  )
 
   useEffect(() => {
     let isMounted = true
@@ -67,6 +74,7 @@ function PatientListPage() {
   function handlePatientCreated(patient: PatientResponse) {
     setPatients((currentPatients) => [...currentPatients, patient])
     setLoadError(null)
+    setPatientSearch('')
   }
 
   return (
@@ -84,16 +92,42 @@ function PatientListPage() {
         <p>Ingen pasienter registrert ennå.</p>
       )}
       {patients.length > 0 && (
-        <ul className="patient-list">
-          {patients.map((patient) => (
-            <li key={patient.id}>
-              <strong>{patient.name || 'Navn ikke oppgitt'}</strong>
-              {patient.dateOfBirth && (
-                <time dateTime={patient.dateOfBirth}>{patient.dateOfBirth}</time>
-              )}
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="patient-search">
+            <svg
+              className="patient-search-icon"
+              aria-hidden="true"
+              focusable="false"
+              viewBox="0 0 24 24"
+            >
+              <circle cx="10.8" cy="10.8" r="6.8" />
+              <path d="m16 16 4.5 4.5" />
+            </svg>
+            <input
+              type="search"
+              aria-label="Søk etter pasient på navn eller ID"
+              placeholder="Søk etter pasient på navn eller ID"
+              value={patientSearch}
+              onChange={(event) => setPatientSearch(event.target.value)}
+            />
+          </div>
+          {filteredPatients.length === 0 ? (
+            <p>Ingen treff</p>
+          ) : (
+            <ul className="patient-list">
+              {filteredPatients.map((patient) => (
+                <li key={patient.id}>
+                  <strong>{patient.name || 'Navn ikke oppgitt'}</strong>
+                  {patient.dateOfBirth && (
+                    <time dateTime={patient.dateOfBirth}>
+                      {patient.dateOfBirth}
+                    </time>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
 
       <CreatePatientDialog
