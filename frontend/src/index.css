@@ -67,6 +67,18 @@ body {
   background-color: whitesmoke;
 }
 
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
 h1,
 h2 {
   font-family: var(--heading);

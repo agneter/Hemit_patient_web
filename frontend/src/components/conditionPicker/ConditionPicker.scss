@@ -1,0 +1,41 @@
+@use '../../styles/variables' as *;
+
+.condition-picker {
+  .condition-select__control {
+    min-height: 2.75rem;
+    border-color: $color-border;
+    box-shadow: none;
+
+    &:hover {
+      border-color: $color-primary-strong;
+    }
+
+    &--is-focused {
+      border-color: $color-primary-strong;
+      box-shadow: 0 0 0 1px $color-primary-strong;
+    }
+  }
+
+  .condition-select__menu {
+    z-index: 3;
+    color: $color-text;
+  }
+
+  .condition-select__multi-value {
+    background: $color-primary-light;
+  }
+
+  .condition-select__multi-value__label {
+    color: $color-text;
+  }
+
+  .condition-select__multi-value__remove {
+    color: $color-text;
+    cursor: pointer;
+
+    &:hover {
+      background: $color-primary-hover;
+      color: $color-text;
+    }
+  }
+}

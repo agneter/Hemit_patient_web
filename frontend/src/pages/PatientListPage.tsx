@@ -1,19 +1,29 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { getConditions } from '../api/condition'
 import { createPatient, getPatients } from '../api/patient'
+import ConditionPicker from '../components/conditionPicker/ConditionPicker'
 import DateOfBirthInput from '../components/dateOfBirthInput/DateOfBirthInput'
 import {
   parseDateOfBirth,
   type DateOfBirthValue,
 } from '../components/dateOfBirthInput/dateOfBirth'
-import type { CreatePatientRequest, PatientResponse } from '../types/patient'
+import type {
+  ConditionResponse,
+  CreatePatientRequest,
+  PatientResponse,
+} from '../types/patient'
 import './PatientListPage.scss'
 
 function PatientListPage() {
   const [patients, setPatients] = useState<PatientResponse[]>([])
+  const [conditions, setConditions] = useState<ConditionResponse[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isLoadingConditions, setIsLoadingConditions] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [conditionsLoadError, setConditionsLoadError] = useState<string | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [name, setName] = useState('')
+  const [selectedConditionIds, setSelectedConditionIds] = useState<string[]>([])
   const [dateOfBirth, setDateOfBirth] = useState<DateOfBirthValue>({
     day: '',
     month: '',
@@ -21,10 +31,19 @@ function PatientListPage() {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   const parsedDateOfBirth = parseDateOfBirth(dateOfBirth)
-  const canSubmit = name.trim().length > 0 && typeof parsedDateOfBirth === 'string'
+  const hasCompleteDateOfBirth = Boolean(
+    dateOfBirth.day && dateOfBirth.month && dateOfBirth.year,
+  )
+  const dateOfBirthError =
+    hasAttemptedSubmit &&
+    hasCompleteDateOfBirth &&
+    typeof parsedDateOfBirth !== 'string'
+      ? 'Skriv inn en gyldig dag, måned og et firesifret år.'
+      : null
 
   useEffect(() => {
     let isMounted = true
@@ -50,6 +69,29 @@ function PatientListPage() {
   }, [])
 
   useEffect(() => {
+    let isMounted = true
+
+    getConditions()
+      .then((result) => {
+        if (isMounted) setConditions(result)
+      })
+      .catch((error: unknown) => {
+        if (isMounted) {
+          setConditionsLoadError(
+            error instanceof Error ? error.message : 'Kunne ikke hente tilstander.',
+          )
+        }
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingConditions(false)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
 
@@ -60,26 +102,28 @@ function PatientListPage() {
     }
   }, [isModalOpen])
 
+  function openPatientDialog() {
+    setHasAttemptedSubmit(false)
+    setSubmitError(null)
+    setIsModalOpen(true)
+  }
+
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    const trimmedName = name.trim()
-    if (!trimmedName) {
-      setSubmitError('Navn må fylles ut.')
-      return
-    }
+    setHasAttemptedSubmit(true)
+    setSubmitError(null)
 
-    if (typeof parsedDateOfBirth !== 'string') {
-      setSubmitError('Skriv inn en gyldig dag, måned og et firesifret år.')
+    const trimmedName = name.trim()
+    if (!trimmedName || typeof parsedDateOfBirth !== 'string') {
       return
     }
 
     setIsSubmitting(true)
-    setSubmitError(null)
 
     const request: CreatePatientRequest = {
       name: trimmedName,
       dateOfBirth: parsedDateOfBirth,
-      conditionIds: [],
+      conditionIds: selectedConditionIds,
     }
 
     try {
@@ -87,7 +131,9 @@ function PatientListPage() {
       setPatients((currentPatients) => [...currentPatients, createdPatient])
       setLoadError(null)
       setName('')
+      setSelectedConditionIds([])
       setDateOfBirth({ day: '', month: '', year: '' })
+      setHasAttemptedSubmit(false)
       setIsModalOpen(false)
     } catch (error: unknown) {
       setSubmitError(
@@ -102,7 +148,7 @@ function PatientListPage() {
     <div className="patient-list-page">
       <div className="patient-list-heading">
         <h1>Pasienter</h1>
-        <button type="button" onClick={() => setIsModalOpen(true)}>
+        <button type="button" onClick={openPatientDialog}>
           Legg til pasient
         </button>
       </div>
@@ -142,7 +188,19 @@ function PatientListPage() {
             onChange={(event) => setName(event.target.value)}
           />
 
-          <DateOfBirthInput value={dateOfBirth} onChange={setDateOfBirth} />
+          <DateOfBirthInput
+            value={dateOfBirth}
+            onChange={setDateOfBirth}
+            error={dateOfBirthError}
+          />
+
+          <ConditionPicker
+            conditions={conditions}
+            isLoading={isLoadingConditions}
+            error={conditionsLoadError}
+            selectedIds={selectedConditionIds}
+            onSelectionChange={setSelectedConditionIds}
+          />
 
           {submitError && <p role="alert">{submitError}</p>}
 
@@ -155,7 +213,7 @@ function PatientListPage() {
             >
               Avbryt
             </button>
-            <button type="submit" disabled={isSubmitting || !canSubmit}>
+            <button type="submit" disabled={isSubmitting}>
               {isSubmitting ? 'Lagrer…' : 'Lagre pasient'}
             </button>
           </div>

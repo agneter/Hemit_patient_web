@@ -1,3 +1,5 @@
+@use '../styles/variables' as *;
+
 .patient-list-page {
   max-width: 70rem;
   margin: 0 auto;
@@ -21,15 +23,15 @@
   border: 0;
   border-radius: 0.375rem;
   padding: 0.7rem 1rem;
-  background: #176b87;
+  background: $color-primary-strong;
   color: white;
   cursor: pointer;
   font: inherit;
 }
 
 .patient-list-page button:disabled {
-  cursor: wait;
-  opacity: 0.7;
+  background: $color-background-disabled;
+  color: $color-text-disabled;
 }
 
 .patient-list {
@@ -77,9 +79,13 @@
     width: 100%;
     box-sizing: border-box;
     padding: 0.65rem;
-    border: 1px solid #9caab1;
+    border: 1px solid $color-border;
     border-radius: 0.25rem;
     font: inherit;
+  }
+
+  input[aria-invalid='true'] {
+    border-color: $color-error;
   }
 }
 

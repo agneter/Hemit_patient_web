@@ -6,6 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddScoped<PatientService>();
+builder.Services.AddScoped<ConditionService>();
 
 builder.Services.AddControllers();
 
@@ -52,6 +53,7 @@ if (app.Environment.IsDevelopment())
     await using var scope = app.Services.CreateAsyncScope();
     var dbContext = scope.ServiceProvider.GetRequiredService<PatientDbContext>();
     await dbContext.Database.EnsureCreatedAsync();
+    await PatientDbSeeder.SeedConditionsAsync(dbContext);
 }
 
 app.UseHttpsRedirection();

@@ -1,25 +1,28 @@
-import { useId, useRef } from 'react'
+import { useRef } from 'react'
 import type { DateOfBirthValue } from './dateOfBirth'
 import './DateOfBirthInput.scss'
 
 interface DateOfBirthInputProps {
   value: DateOfBirthValue
   onChange: (value: DateOfBirthValue) => void
+  error: string | null
 }
 
-function DateOfBirthInput({ value, onChange }: DateOfBirthInputProps) {
+function DateOfBirthInput({ value, onChange, error }: DateOfBirthInputProps) {
   const dayRef = useRef<HTMLInputElement>(null)
   const monthRef = useRef<HTMLInputElement>(null)
   const yearRef = useRef<HTMLInputElement>(null)
 
   return (
-    <fieldset className="date-of-birth-input">
+    <fieldset>
       <legend>Fødselsdato</legend>
       <div className="date-of-birth-fields">
         <input
           ref={dayRef}
           name="dob-day"
           aria-label="Dag"
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? 'date-of-birth-error' : undefined}
           inputMode="numeric"
           pattern="[0-9]*"
           maxLength={2}
@@ -37,6 +40,8 @@ function DateOfBirthInput({ value, onChange }: DateOfBirthInputProps) {
           ref={monthRef}
           name="dob-month"
           aria-label="Måned"
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? 'date-of-birth-error' : undefined}
           inputMode="numeric"
           pattern="[0-9]*"
           maxLength={2}
@@ -59,6 +64,8 @@ function DateOfBirthInput({ value, onChange }: DateOfBirthInputProps) {
           ref={yearRef}
           name="dob-year"
           aria-label="År"
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? 'date-of-birth-error' : undefined}
           inputMode="numeric"
           pattern="[0-9]*"
           maxLength={4}
@@ -77,6 +84,11 @@ function DateOfBirthInput({ value, onChange }: DateOfBirthInputProps) {
           }}
         />
       </div>
+      {error && (
+        <p id="date-of-birth-error" className="date-of-birth-error" role="alert">
+          {error}
+        </p>
+      )}
     </fieldset>
   )
 }

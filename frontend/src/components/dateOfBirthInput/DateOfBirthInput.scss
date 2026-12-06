@@ -1,14 +1,4 @@
-.date-of-birth-input {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-
-  legend {
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-  }
-}
+@use '../../styles/variables' as *;
 
 .date-of-birth-hint {
   margin-bottom: 0.5rem;
@@ -18,4 +8,10 @@
   display: grid;
   grid-template-columns: 4rem 4rem 5.5rem;
   gap: 0.75rem;
+}
+
+.date-of-birth-error {
+  margin-top: 0.5rem;
+  color: $color-error;
+  font-size: 0.875rem;
 }
