@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPatient, updatePatientConditions } from '../../api/patient'
@@ -217,8 +218,13 @@ describe('PatientDialog', () => {
       />,
     )
 
-    const nameInput = screen.getByLabelText('Navn') as HTMLInputElement
-    const dateOfBirthInput = screen.getByLabelText(
+    const form = screen
+      .getByRole('button', { name: 'Lagre tilstander' })
+      .closest('form')
+    if (!form) throw new Error('Patient dialog form was not rendered.')
+    const editForm = within(form)
+    const nameInput = editForm.getByLabelText('Navn') as HTMLInputElement
+    const dateOfBirthInput = editForm.getByLabelText(
       'Fødselsdato',
     ) as HTMLInputElement
     expect(nameInput.readOnly).toBe(true)
@@ -226,10 +232,6 @@ describe('PatientDialog', () => {
     expect(dateOfBirthInput.readOnly).toBe(true)
     expect(dateOfBirthInput.value).toBe(patient.dateOfBirth)
 
-    const form = screen
-      .getByRole('button', { name: 'Lagre tilstander' })
-      .closest('form')
-    if (!form) throw new Error('Patient dialog form was not rendered.')
     fireEvent.submit(form)
 
     await waitFor(() => {
