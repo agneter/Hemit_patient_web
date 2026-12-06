@@ -28,6 +28,40 @@ public sealed class PatientControllerTests : IDisposable
     }
 
     [Fact]
+    public async Task CreatePatient_WithValidConditionReturnsCreatedPatient()
+    {
+        var condition = new Condition { Name = "Asthma" };
+        _dbContext.Conditions.Add(condition);
+        await _dbContext.SaveChangesAsync();
+
+        var dateOfBirth = new DateOnly(1990, 4, 3);
+        var result = await _controller.CreatePatient(
+            new CreatePatientRequest("Test Patient", dateOfBirth, [condition.Id]));
+
+        var createdResult = Assert.IsType<CreatedAtActionResult>(result.Result);
+        Assert.Equal(nameof(PatientController.GetPatientById), createdResult.ActionName);
+
+        var response = Assert.IsType<PatientResponse>(createdResult.Value);
+        Assert.Equal("Test Patient", response.Name);
+        Assert.Equal(dateOfBirth, response.DateOfBirth);
+        Assert.Equal([condition.Id], response.Conditions.Select(item => item.Id));
+        Assert.Single(await _dbContext.Patients.ToListAsync());
+    }
+
+    [Fact]
+    public async Task CreatePatient_WithUnknownConditionReturnsBadRequest()
+    {
+        var result = await _controller.CreatePatient(
+            new CreatePatientRequest(
+                "Test Patient",
+                new DateOnly(1990, 4, 3),
+                [Guid.NewGuid()]));
+
+        Assert.IsType<BadRequestObjectResult>(result.Result);
+        Assert.Empty(await _dbContext.Patients.ToListAsync());
+    }
+
+    [Fact]
     public async Task UpdatePatientConditions_ReplacesExistingConditions()
     {
         var existingCondition = new Condition { Name = "Existing" };
