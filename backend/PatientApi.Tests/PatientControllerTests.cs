@@ -142,6 +142,33 @@ public sealed class PatientControllerTests : IDisposable
         Assert.IsType<NotFoundResult>(result.Result);
     }
 
+    [Fact]
+    public async Task DeletePatient_WithExistingPatientReturnsNoContentAndRemovesPatient()
+    {
+        var condition = new Condition { Name = "Existing" };
+        var patient = new Patient
+        {
+            Name = "Test Patient",
+            Conditions = [condition]
+        };
+        _dbContext.Patients.Add(patient);
+        await _dbContext.SaveChangesAsync();
+
+        var result = await _controller.DeletePatient(patient.Id);
+
+        Assert.IsType<NoContentResult>(result);
+        Assert.False(await _dbContext.Patients.AnyAsync(item => item.Id == patient.Id));
+        Assert.True(await _dbContext.Conditions.AnyAsync(item => item.Id == condition.Id));
+    }
+
+    [Fact]
+    public async Task DeletePatient_WithUnknownPatientReturnsNotFound()
+    {
+        var result = await _controller.DeletePatient(Guid.NewGuid());
+
+        Assert.IsType<NotFoundResult>(result);
+    }
+
     public void Dispose()
     {
         _dbContext.Dispose();

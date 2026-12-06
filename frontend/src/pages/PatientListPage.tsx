@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getConditions } from '../api/condition'
-import { getPatients } from '../api/patient'
+import { deletePatient, getPatients } from '../api/patient'
 import { SearchIcon, TrashIcon } from '../components/icons/PatientIcons'
 import PatientDialog from '../components/patientDialog/PatientDialog'
 import type { ConditionResponse, PatientResponse } from '../types/patient'
@@ -13,6 +13,8 @@ function PatientListPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isLoadingConditions, setIsLoadingConditions] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [deletingPatientId, setDeletingPatientId] = useState<string | null>(null)
   const [conditionsLoadError, setConditionsLoadError] = useState<string | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingPatient, setEditingPatient] = useState<PatientResponse | null>(null)
@@ -92,6 +94,28 @@ function PatientListPage() {
     setEditingPatient(null)
   }
 
+  async function handleDeletePatient(patient: PatientResponse) {
+    const patientName = patient.name || 'pasienten'
+    if (!window.confirm(`Er du sikker på at du vil slette ${patientName}?`)) {
+      return
+    }
+
+    setDeleteError(null)
+    setDeletingPatientId(patient.id)
+    try {
+      await deletePatient(patient.id)
+      setPatients((currentPatients) =>
+        currentPatients.filter((currentPatient) => currentPatient.id !== patient.id),
+      )
+    } catch (error: unknown) {
+      setDeleteError(
+        error instanceof Error ? error.message : 'Kunne ikke slette pasienten.',
+      )
+    } finally {
+      setDeletingPatientId(null)
+    }
+  }
+
   return (
     <div className="patient-list-page">
       <div className="patient-list-heading">
@@ -103,6 +127,7 @@ function PatientListPage() {
 
       {isLoading && <p>Laster pasienter…</p>}
       {loadError && <p role="alert">{loadError}</p>}
+      {deleteError && <p role="alert">{deleteError}</p>}
       {!isLoading && !loadError && patients.length === 0 && (
         <p>Ingen pasienter registrert ennå.</p>
       )}
@@ -173,9 +198,9 @@ function PatientListPage() {
                       <button
                         type="button"
                         className="patient-card-delete"
-                        aria-label={`Slett ${patient.name || 'pasienten'} (ikke tilgjengelig ennå)`}
-                        title="Sletting er ikke tilgjengelig ennå"
-                        disabled
+                        aria-label={`Slett ${patient.name || 'pasienten'}`}
+                        disabled={deletingPatientId === patient.id}
+                        onClick={() => void handleDeletePatient(patient)}
                       >
                         <TrashIcon />
                       </button>

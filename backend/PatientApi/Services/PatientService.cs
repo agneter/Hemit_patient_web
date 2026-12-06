@@ -61,6 +61,21 @@ public class PatientService(PatientDbContext dbContext)
         return (patient, false);
     }
 
+    public async Task<bool> DeletePatient(Guid id)
+    {
+        var patient = await dbContext.Patients
+            .FirstOrDefaultAsync(patient => patient.Id == id);
+
+        if (patient is null)
+        {
+            return false;
+        }
+
+        dbContext.Patients.Remove(patient);
+        await dbContext.SaveChangesAsync();
+        return true;
+    }
+
     public Task<List<Patient>> GetAllPatients() =>
         dbContext.Patients
             .AsNoTracking()

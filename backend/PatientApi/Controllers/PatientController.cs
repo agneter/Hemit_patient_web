@@ -70,6 +70,13 @@ public class PatientController : ControllerBase
         return Ok(MapToResponse(patient));
     }
 
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeletePatient(Guid id)
+    {
+        var deleted = await _patientService.DeletePatient(id);
+        return deleted ? NoContent() : NotFound();
+    }
+
     private static PatientResponse MapToResponse(Patient patient) =>
         new(
             patient.Id,

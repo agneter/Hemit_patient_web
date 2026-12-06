@@ -18,3 +18,9 @@ export function updatePatientConditions(patientId: string, conditionIds: string[
     body: JSON.stringify({ conditionIds }),
   });
 }
+
+export function deletePatient(patientId: string) {
+  return apiRequest<void>(`/patients/${patientId}`, {
+    method: "DELETE",
+  });
+}
