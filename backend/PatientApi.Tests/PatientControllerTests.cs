@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -62,6 +63,24 @@ public sealed class PatientControllerTests : IDisposable
         var badRequest = Assert.IsType<BadRequestObjectResult>(result.Result);
         Assert.Equal("One or more condition IDs do not exist.", badRequest.Value);
         Assert.Empty(await _dbContext.Patients.ToListAsync());
+    }
+
+    [Fact]
+    public void CreatePatientRequest_WithMissingDateOfBirthFailsValidation()
+    {
+        var request = new CreatePatientRequest("Test Patient", null, []);
+        var validationResults = new List<ValidationResult>();
+
+        var isValid = Validator.TryValidateObject(
+            request,
+            new ValidationContext(request),
+            validationResults,
+            validateAllProperties: true);
+
+        Assert.False(isValid);
+        Assert.Contains(
+            validationResults,
+            result => result.MemberNames.Contains(nameof(CreatePatientRequest.DateOfBirth)));
     }
 
     [Fact]

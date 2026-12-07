@@ -6,6 +6,7 @@ public record CreatePatientRequest(
     [property: Required]
     [StringLength(100)]
     string? Name,
+    [property: Required]
     DateOnly? DateOfBirth,
     List<Guid> ConditionIds
 );
