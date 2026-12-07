@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import { updatePatientConditions } from '../../api/patient'
+import Button from '../button/Button'
 import ConditionPicker from '../conditionPicker/ConditionPicker'
 import type { ConditionResponse, PatientResponse } from '../../types/patient'
 
@@ -80,17 +81,17 @@ function EditPatientConditionsForm({
       {submitError && <p role="alert">{submitError}</p>}
 
       <div className="patient-dialog-actions">
-        <button
+        <Button
+          variant="secondary"
           type="button"
-          className="secondary-button"
           onClick={onRequestClose}
           disabled={isSubmitting}
         >
           Avbryt
-        </button>
-        <button type="submit" disabled={isSubmitting}>
+        </Button>
+        <Button variant="primary" type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Lagrer…' : 'Lagre tilstander'}
-        </button>
+        </Button>
       </div>
     </form>
   )

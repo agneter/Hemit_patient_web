@@ -19,21 +19,6 @@
   }
 }
 
-.patient-list-page button {
-  border: 0;
-  border-radius: 0.375rem;
-  padding: 0.7rem 1rem;
-  background: $color-primary-strong;
-  color: white;
-  cursor: pointer;
-  font: inherit;
-}
-
-.patient-list-page button:disabled {
-  background: $color-background-disabled;
-  color: $color-text-disabled;
-}
-
 .patient-search {
   position: relative;
   max-width: 32rem;
@@ -191,6 +176,11 @@
       place-items: center;
       color: $color-error;
       cursor: pointer;
+
+      &:disabled {
+        color: $color-text-disabled;
+        cursor: not-allowed;
+      }
 
       svg {
         width: 100%;

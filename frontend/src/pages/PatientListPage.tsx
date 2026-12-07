@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getConditions } from '../api/condition'
 import { deletePatient, getPatients } from '../api/patient'
 import { SearchIcon, TrashIcon } from '../components/icons/PatientIcons'
+import Button from '../components/button/Button'
 import PatientDialog from '../components/patientDialog/PatientDialog'
 import type { ConditionResponse, PatientResponse } from '../types/patient'
 import './PatientListPage.scss'
@@ -120,9 +121,9 @@ function PatientListPage() {
     <div className="patient-list-page">
       <div className="patient-list-heading">
         <h1>Pasienter</h1>
-        <button type="button" onClick={openPatientDialog}>
+        <Button variant="primary" type="button" onClick={openPatientDialog}>
           Legg til pasient
-        </button>
+        </Button>
       </div>
 
       {isLoading && <p>Laster pasienter…</p>}

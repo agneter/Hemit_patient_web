@@ -1,0 +1,24 @@
+@use '../../styles/variables' as *;
+
+.button {
+  border: 0;
+  border-radius: 0.375rem;
+  padding: 0.7rem 1rem;
+  color: white;
+  cursor: pointer;
+  font: inherit;
+
+  &:disabled {
+    background: $color-background-disabled;
+    color: $color-text-disabled;
+    cursor: not-allowed;
+  }
+}
+
+.button--primary {
+  background: $color-primary-strong;
+}
+
+.button--secondary {
+  background: #52616a;
+}
