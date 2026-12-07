@@ -6,11 +6,27 @@ header {
   padding: 1.5rem 2rem;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
 
   .app-title {
     font-size: 1.7rem;
     font-weight: 600;
     color: inherit;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  button {
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+    padding: 0.5rem 1rem;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
   }
 }

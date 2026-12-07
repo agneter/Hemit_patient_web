@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PatientApi.DTOs;
 using PatientApi.Entities;
@@ -6,6 +7,7 @@ using PatientApi.Services;
 namespace PatientApi.Controllers;
 
 [ApiController]
+[Authorize(Policy = "AccessPatientApi")]
 [Route("api/patients")]
 public class PatientController : ControllerBase
 {

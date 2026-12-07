@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using PatientApi.Data;
 using PatientApi.Services;
 
@@ -9,6 +11,47 @@ builder.Services.AddScoped<PatientService>();
 builder.Services.AddScoped<ConditionService>();
 
 builder.Services.AddControllers();
+
+var authenticationConfiguration = builder.Configuration.GetSection("Authentication");
+var authority = authenticationConfiguration["Authority"]
+    ?? throw new InvalidOperationException("Authentication authority was not configured.");
+var validAudiences = authenticationConfiguration
+    .GetSection("ValidAudiences")
+    .Get<string[]>()
+    ?? throw new InvalidOperationException("Authentication valid audiences were not configured.");
+if (validAudiences.Length == 0)
+{
+    throw new InvalidOperationException("At least one authentication audience must be configured.");
+}
+
+var scopeClaimType = authenticationConfiguration["ScopeClaimType"]
+    ?? throw new InvalidOperationException("Authentication scope claim type was not configured.");
+var requiredScope = authenticationConfiguration["RequiredScope"]
+    ?? throw new InvalidOperationException("Authentication required scope was not configured.");
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.Authority = authority;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidAudiences = validAudiences,
+            ValidIssuer = authority
+        };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AccessPatientApi", policy =>
+        policy
+            .RequireAuthenticatedUser()
+            .RequireAssertion(context =>
+                context.User.FindFirst(scopeClaimType)?.Value
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                    .Contains(requiredScope) == true));
+});
 
 var connectionString = builder.Configuration.GetConnectionString("PatientDatabase")
     ?? throw new InvalidOperationException(
@@ -58,6 +101,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
