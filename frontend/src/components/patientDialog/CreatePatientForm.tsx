@@ -114,6 +114,7 @@ function CreatePatientForm({
       <input
         id="create-patient-name"
         autoComplete="off"
+        maxLength={100}
         required
         aria-invalid={Boolean(nameError)}
         aria-describedby={nameError ? 'patient-name-error' : undefined}
