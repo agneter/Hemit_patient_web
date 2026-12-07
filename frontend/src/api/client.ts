@@ -1,5 +1,6 @@
 import { apiScope, msalInstance } from '../auth/config'
 import { InteractionRequiredAuthError } from '@azure/msal-browser'
+import { createApiError } from './errors'
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -40,7 +41,7 @@ export async function apiRequest<T>(
   });
 
   if (!response.ok) {
-    throw new Error(`API request failed: ${response.status}`);
+    throw await createApiError(response)
   }
 
   if (response.status === 204) {

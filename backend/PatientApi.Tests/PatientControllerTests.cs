@@ -59,7 +59,8 @@ public sealed class PatientControllerTests : IDisposable
                 new DateOnly(1990, 4, 3),
                 [Guid.NewGuid()]));
 
-        Assert.IsType<BadRequestObjectResult>(result.Result);
+        var badRequest = Assert.IsType<BadRequestObjectResult>(result.Result);
+        Assert.Equal("One or more condition IDs do not exist.", badRequest.Value);
         Assert.Empty(await _dbContext.Patients.ToListAsync());
     }
 

@@ -9,10 +9,13 @@ namespace PatientApi.Controllers;
 [ApiController]
 [Authorize(Policy = "AccessPatientApi")]
 [Route("api/conditions")]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 public sealed class ConditionController(ConditionService conditionService)
     : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType(typeof(IReadOnlyList<ConditionResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<ConditionResponse>>> GetConditions(
         CancellationToken cancellationToken)
     {

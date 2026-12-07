@@ -9,6 +9,8 @@ namespace PatientApi.Controllers;
 [ApiController]
 [Authorize(Policy = "AccessPatientApi")]
 [Route("api/patients")]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 public class PatientController : ControllerBase
 {
     private readonly PatientService _patientService;
@@ -19,6 +21,8 @@ public class PatientController : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType(typeof(PatientResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PatientResponse>> CreatePatient(
         [FromBody] CreatePatientRequest request)
     {
@@ -43,6 +47,7 @@ public class PatientController : ControllerBase
     }
 
     [HttpGet]
+    [ProducesResponseType(typeof(List<PatientResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<List<PatientResponse>>> GetAllPatients()
     {
         var patients = await _patientService.GetAllPatients();
@@ -50,6 +55,8 @@ public class PatientController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(PatientResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PatientResponse>> GetPatientById(Guid id)
     {
         var patient = await _patientService.GetPatientById(id);
@@ -61,6 +68,9 @@ public class PatientController : ControllerBase
     }
 
     [HttpPut("{id:guid}/conditions")]
+    [ProducesResponseType(typeof(PatientResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PatientResponse>> UpdatePatientConditions(
         Guid id,
         [FromBody] UpdatePatientConditionsRequest request)
@@ -83,6 +93,8 @@ public class PatientController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeletePatient(Guid id)
     {
         var deleted = await _patientService.DeletePatient(id);

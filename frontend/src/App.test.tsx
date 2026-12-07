@@ -38,7 +38,7 @@ describe('App authentication', () => {
   it('shows sign-in for unauthenticated users and requests the API scope', () => {
     render(<App />)
 
-    expect(screen.getByRole('heading', { name: 'Logg inn' })).toBeTruthy()
+    expect(screen.getByText('Logg inn for å åpne pasientweb.')).toBeTruthy()
     expect(screen.queryByText('Pasientliste')).toBeNull()
 
     fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Logg inn' }))
