@@ -38,7 +38,12 @@ public sealed class PatientControllerTests : IDisposable
         var dateOfBirth = new DateOnly(1990, 4, 3);
         var expectedAge = new Patient { DateOfBirth = dateOfBirth }.CalculateAge();
         var result = await _controller.CreatePatient(
-            new CreatePatientRequest("Test Patient", dateOfBirth, [condition.Id]));
+            new CreatePatientRequest
+            {
+                Name = "Test Patient",
+                DateOfBirth = dateOfBirth,
+                ConditionIds = [condition.Id]
+            });
 
         var createdResult = Assert.IsType<CreatedAtActionResult>(result.Result);
         Assert.Equal(nameof(PatientController.GetPatientById), createdResult.ActionName);
@@ -55,10 +60,12 @@ public sealed class PatientControllerTests : IDisposable
     public async Task CreatePatient_WithUnknownConditionReturnsBadRequest()
     {
         var result = await _controller.CreatePatient(
-            new CreatePatientRequest(
-                "Test Patient",
-                new DateOnly(1990, 4, 3),
-                [Guid.NewGuid()]));
+            new CreatePatientRequest
+            {
+                Name = "Test Patient",
+                DateOfBirth = new DateOnly(1990, 4, 3),
+                ConditionIds = [Guid.NewGuid()]
+            });
 
         var badRequest = Assert.IsType<BadRequestObjectResult>(result.Result);
         Assert.Equal("One or more condition IDs do not exist.", badRequest.Value);
@@ -68,7 +75,12 @@ public sealed class PatientControllerTests : IDisposable
     [Fact]
     public void CreatePatientRequest_WithMissingDateOfBirthFailsValidation()
     {
-        var request = new CreatePatientRequest("Test Patient", null, []);
+        var request = new CreatePatientRequest
+        {
+            Name = "Test Patient",
+            DateOfBirth = null,
+            ConditionIds = []
+        };
         var validationResults = new List<ValidationResult>();
 
         var isValid = Validator.TryValidateObject(
@@ -89,7 +101,12 @@ public sealed class PatientControllerTests : IDisposable
         var tomorrow = DateOnly.FromDateTime(DateTime.Today).AddDays(1);
 
         var result = await _controller.CreatePatient(
-            new CreatePatientRequest("Test Patient", tomorrow, []));
+            new CreatePatientRequest
+            {
+                Name = "Test Patient",
+                DateOfBirth = tomorrow,
+                ConditionIds = []
+            });
 
         Assert.IsType<BadRequestObjectResult>(result.Result);
         Assert.Empty(await _dbContext.Patients.ToListAsync());
@@ -102,7 +119,12 @@ public sealed class PatientControllerTests : IDisposable
             .AddYears(-(Patient.MaximumAge + 1));
 
         var result = await _controller.CreatePatient(
-            new CreatePatientRequest("Test Patient", dateOfBirth, []));
+            new CreatePatientRequest
+            {
+                Name = "Test Patient",
+                DateOfBirth = dateOfBirth,
+                ConditionIds = []
+            });
 
         Assert.IsType<BadRequestObjectResult>(result.Result);
         Assert.Empty(await _dbContext.Patients.ToListAsync());
